@@ -9,7 +9,9 @@ On iPhones (WebKit) Playwright has no touch scroll: scroll and swipe move what a
 from the element under it (touch-action respected), with script (scripts/web/page_js.py).
 Env for serve: WEB_URL, WEB_DEVICE (a Playwright device name: iPhones run on WebKit, Android
 phones on Chromium), LOCALE, GEO "lat,lon", THEME, REDUCE_MOTION, INCREASE_CONTRAST,
-BLOCK_HOSTS, RECORD_VIDEO, PERSONA. WEB_PORT (default 9333) for both sides.
+BLOCK_HOSTS, RECORD_VIDEO, PERSONA, TEXT_ZOOM (page zoom standing in for the phone's large text),
+SLOW_NETWORK ("true": a slow 3G-like line, Chromium only). WEB_PORT (default 9333) for both sides.
+A file picker the site opens gets a generated test photo. `offline` / `online` cut and restore the network.
 Requests and WebSockets to BLOCK_HOSTS are aborted; a link that tried to open one is reported with
 its URL. Playwright routes only see the first URL of a redirect: the workflow also blocks the hosts
 in /etc/hosts and the firewall.
@@ -31,6 +33,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 from page_js import CHOOSE_JS, ELEMENTS_JS, PAN_JS, SELECT_FOCUSED_JS
 
 PORT = int(os.environ.get("WEB_PORT", "9333"))
+SLOW = {"latency": 400, "downloadThroughput": 50 * 1024, "uploadThroughput": 20 * 1024}  # bytes/s, like slow 3G
 MAX_EVENTS = 40
 LOCAL = build_opener(ProxyHandler({}))  # the browser is on this machine: never through an HTTP proxy
 
@@ -100,6 +103,7 @@ class Browser:
         self.hosts = env.get("BLOCK_HOSTS", "").split()
         self.home = (urlsplit(env["WEB_URL"]).hostname or "").lower()
         self.events, self.pages, self.blocked_link = {}, [], False
+        self.slow, self.offline, self.cdps, self.photo = env.get("SLOW_NETWORK") == "true", False, [], None
         lat, _, lon = env.get("GEO", "48.8566,2.3522").partition(",")
         opts = dict(
             device,
@@ -116,6 +120,10 @@ class Browser:
             )
         self.browser = getattr(pw, self.engine).launch(headless=True)
         self.context = self.browser.new_context(**opts)
+        zoom = float(env.get("TEXT_ZOOM") or 1)
+        if zoom != 1:  # shortcut: page zoom, not the OS text size (it also scales images); fine to find cut and overflowing text
+            self.context.add_init_script(
+                f"addEventListener('DOMContentLoaded', () => {{ document.documentElement.style.zoom = '{zoom}'; }})")
         if self.hosts:
             blocked = lambda url: host_blocked(url, self.hosts)  # noqa: E731
             self.context.route(blocked, self._block)
@@ -173,6 +181,12 @@ class Browser:
 
     def _watch(self, page, opened=True):
         self.pages.append(page)
+        page.on("filechooser", self._choose_file)
+        if self.slow and self.engine == "chromium":
+            cdp = self.context.new_cdp_session(page)
+            cdp.send("Network.enable")
+            self.cdps.append(cdp)
+            self._conditions(cdp)
         page.on("close", lambda p: p in self.pages and self.pages.remove(p))
         page.on("pageerror", lambda e: self.note(f"page error: {e}"))
         page.on("console", lambda m: m.type == "error" and self.note(f"console error: {m.text}"))
@@ -180,6 +194,32 @@ class Browser:
         page.on("requestfailed", self._failed)
         if opened:
             self.note("a new tab opened (back closes it)")
+
+    def _conditions(self, cdp):
+        cdp.send("Network.emulateNetworkConditions", dict(SLOW, offline=self.offline))
+
+    def set_offline(self, offline):
+        self.offline = offline
+        self.context.set_offline(offline)
+        for cdp in self.cdps:  # the slow line has its own conditions: keep them in step
+            with contextlib.suppress(Exception):
+                self._conditions(cdp)
+
+    def _choose_file(self, chooser):
+        """A phone would open its gallery: pick a generated test photo instead."""
+        if self.photo is None:
+            from PIL import Image, ImageDraw
+
+            self.photo = os.path.join(tempfile.mkdtemp(), "test-photo.jpg")
+            img = Image.new("RGB", (1200, 900), (214, 120, 60))
+            ImageDraw.Draw(img).ellipse((300, 150, 900, 750), fill=(250, 230, 190))
+            img.save(self.photo, quality=85)
+        files = [self.photo] * (2 if chooser.is_multiple() else 1)
+        try:
+            chooser.set_files(files)
+            self.note(f"the file picker opened: {len(files)} test photo(s) chosen")
+        except Exception as e:
+            self.note(f"the file picker opened but no photo could be chosen: {str(e)[:150]}")
 
     def _failed(self, request):
         # A load the page or a navigation cancelled is not a failure; nor is a host blocked on purpose
@@ -291,6 +331,14 @@ class Browser:
 
     def cmd_enter(self, a):
         self.page.keyboard.press("Enter")
+
+    def cmd_offline(self, a):
+        self.set_offline(True)
+        return {"ok": True, "note": "network off (like airplane mode)"}
+
+    def cmd_online(self, a):
+        self.set_offline(False)
+        return {"ok": True, "note": "network back on"}
 
     def cmd_reload(self, a):
         self.page.reload(timeout=30000)

@@ -27,6 +27,8 @@ fi
 A11Y=""
 [ "${REDUCE_MOTION:-false}" = true ] && A11Y="$A11Y, reduce motion on"
 [ "${INCREASE_CONTRAST:-false}" = true ] && A11Y="$A11Y, increased contrast on"
+case "${TEXT_ZOOM:-1}" in 1|1.0|"") ;; *) A11Y="$A11Y, large text: the page is zoomed to ${TEXT_ZOOM}x (stands in for the phone's text size setting)" ;; esac
+[ "${SLOW_NETWORK:-false}" = true ] && A11Y="$A11Y, slow network (slow 3G)"
 if [ -n "${COLOR_FILTER:-}" ]; then
   export COLOR_FILTER
   A11Y="$A11Y, color filter $COLOR_FILTER (your screenshots show the colors as a person with $COLOR_FILTER sees them: report what can only be told apart by color, not the changed colors themselves)"

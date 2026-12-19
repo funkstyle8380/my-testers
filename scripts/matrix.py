@@ -53,8 +53,12 @@ for pid in wanted:
                 f"Use one of: {', '.join(NETWORK_CONDITIONS)}."
             )
     if platform == "web":  # a mobile browser: Playwright device profile, see scripts/web/browser.py
+        zoom = d.get("text_zoom", 1.0)
+        if isinstance(zoom, bool) or not isinstance(zoom, (int, float)) or not 1.0 <= zoom <= 3.0:
+            raise SystemExit(f"text_zoom for {pid} must be a number from 1.0 to 3.0, not {zoom!r}.")
         row.update({"emulate": d.get("emulate", "iPhone 15"), "device": d.get("name", d.get("emulate", "iPhone 15")),
-                    "reduce_motion": "true" if d.get("reduce_motion") else "false"})
+                    "reduce_motion": "true" if d.get("reduce_motion") else "false",
+                    "text_zoom": str(float(zoom)), "slow_network": "true" if d.get("slow_network") else "false"})
     elif platform == "ios":
         row.update({"simulator": d.get("simulator", "iPhone 16"), "ios": str(d.get("ios", "18")),
                     "text_size": d.get("text_size", "large"),

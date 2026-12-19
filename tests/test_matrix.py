@@ -207,6 +207,26 @@ class Matrix(unittest.TestCase):
                 self.assertNotEqual(out.returncode, 0)
                 self.assertIn("Android-only", out.stderr)
 
+    def test_web_text_zoom_and_slow_network_reach_the_row(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            samples = [
+                {"id": "w_plain", "platform": "web", "device": {"emulate": "Pixel 7"}},
+                {"id": "w_big", "platform": "web", "device": {"emulate": "Pixel 7", "text_zoom": 2, "slow_network": True}},
+                {"id": "w_huge", "platform": "web", "device": {"text_zoom": 5}},
+                {"id": "w_text", "platform": "web", "device": {"text_zoom": "2"}},
+            ]
+            (Path(tmp) / "personas.json").write_text(json.dumps(samples), encoding="utf-8")
+            plain = rows("web", "w_plain", cwd=tmp)[0]
+            self.assertEqual((plain["text_zoom"], plain["slow_network"]), ("1.0", "false"))
+            big = rows("web", "w_big", cwd=tmp)[0]
+            self.assertEqual((big["text_zoom"], big["slow_network"]), ("2.0", "true"))
+            for pid in ("w_huge", "w_text"):
+                out = matrix("web", pid, cwd=tmp)
+                self.assertNotEqual(out.returncode, 0)
+                self.assertIn("text_zoom", out.stderr)
+        for key in ("TEXT_ZOOM: ${{ matrix.text_zoom }}", "SLOW_NETWORK: ${{ matrix.slow_network }}"):
+            self.assertIn(key, job("web"))
+
     def test_android_run_script_applies_network_condition(self):
         android = (ROOT / "scripts/android/run_agent.sh").read_text(encoding="utf-8")
         self.assertIn("NETWORK: ${{ matrix.network }}", job("android"))

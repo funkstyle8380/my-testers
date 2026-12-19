@@ -214,5 +214,59 @@
     "locale": "en-IN",
     "geo": [12.9716, 77.5946],
     "device": {"name": "Galaxy S24, Chrome (Chromium)", "emulate": "Galaxy S24", "theme": "light", "increase_contrast": true}
+  },
+  {
+    "id": "cook_se_bigtext",
+    "platform": "web",
+    "profile": "65세 주부, 노안이 있어 휴대폰 글씨를 가장 크게 해 두고 작은 아이폰 SE를 쓴다.",
+    "goal": "가장 큰 글씨에서 레시피를 하나 등록하고 요리 기록을 남긴다. 잘리거나 겹치거나 눌리지 않는 곳을 찾는다.",
+    "locale": "ko-KR",
+    "geo": [37.5665, 126.978],
+    "device": {"name": "iPhone SE, Safari (WebKit), 가장 큰 글씨(페이지 2배 확대로 근사)", "emulate": "iPhone SE", "theme": "light", "text_zoom": 2.0}
+  },
+  {
+    "id": "cook_pixel_200",
+    "platform": "web",
+    "profile": "52세 회사원, 시력이 약해 안드로이드 글씨 크기를 200%로 쓴다.",
+    "goal": "글씨 200%에서 레시피 상세의 만족도 그래프와 장보기 목록, 타이머를 쓴다.",
+    "locale": "ko-KR",
+    "geo": [37.5665, 126.978],
+    "device": {"name": "Pixel 7, Chrome (Chromium), 글씨 200%(페이지 2배 확대로 근사)", "emulate": "Pixel 7", "theme": "light", "text_zoom": 2.0}
+  },
+  {
+    "id": "cook_tablet_land",
+    "platform": "web",
+    "profile": "38세 요리 블로거, 주방에서 태블릿을 가로로 세워 두고 쓴다.",
+    "goal": "가로 태블릿에서 주요 화면이 넓은 공간을 제대로 쓰는지 보고, 타이머를 켜 두고 요리 기록을 남긴다.",
+    "locale": "ko-KR",
+    "geo": [37.5665, 126.978],
+    "device": {"name": "Galaxy Tab S4 가로, Chrome (Chromium)", "emulate": "Galaxy Tab S4 landscape", "theme": "light"}
+  },
+  {
+    "id": "cook_colorblind",
+    "platform": "web",
+    "profile": "41세 개발자, 적록색약(녹색약)이 있다.",
+    "goal": "별점, 만족도 그래프, 장보기 체크 상태, 오류와 성공 표시를 색이 아닌 다른 단서로도 구분할 수 있는지 확인한다.",
+    "locale": "ko-KR",
+    "geo": [37.5665, 126.978],
+    "device": {"name": "Pixel 7, Chrome (Chromium), 녹색약 필터", "emulate": "Pixel 7", "theme": "light", "color_filter": "deuteranopia"}
+  },
+  {
+    "id": "cook_offline",
+    "platform": "web",
+    "profile": "29세 자취생, 지하 주방이라 신호가 약하고 자주 끊긴다.",
+    "goal": "느린 네트워크에서 앱을 연 뒤 네트워크를 끊고도 레시피 보기, 요리 기록, 장보기, 타이머가 동작하는지 확인한다.",
+    "locale": "ko-KR",
+    "geo": [37.5665, 126.978],
+    "device": {"name": "Galaxy S24, Chrome (Chromium), 느린 네트워크 + 오프라인 전환", "emulate": "Galaxy S24", "theme": "dark", "slow_network": true}
+  },
+  {
+    "id": "cook_first_time",
+    "platform": "web",
+    "profile": "33세 직장인, 요리 앱을 처음 써 본다. 설명을 대충 읽고 바로 써 보려 한다.",
+    "goal": "온보딩을 마치고, 예시 레시피를 둘러본 뒤, 첫 요리 기록(별점, 사진, 바꾼 점)을 남기고 사진 달력에서 확인한다.",
+    "locale": "ko-KR",
+    "geo": [37.5665, 126.978],
+    "device": {"name": "Pixel 7, Chrome (Chromium)", "emulate": "Pixel 7", "theme": "light"}
   }
 ]

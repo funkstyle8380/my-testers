@@ -561,6 +561,8 @@ jobs:
           COLOR_FILTER: ${{ matrix.color_filter }}
           LOCALE: ${{ matrix.locale }}
           GEO: ${{ matrix.geo }}
+          TEXT_ZOOM: ${{ matrix.text_zoom }}
+          SLOW_NETWORK: ${{ matrix.slow_network }}
           WEB_URL: ${{ inputs.web_url }}
           BRIEF: ${{ inputs.bug_report != '' && inputs.brief == 'AGENT_BRIEF.md' && 'briefs/reproduce.md' || inputs.brief }}
           MODEL: ${{ inputs.model }}
